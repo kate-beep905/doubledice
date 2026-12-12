@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>모둠 활동용 3D 주사위 굴리기 (정육면체 / 정팔면체 범위 선택)</title>
+    <title>모둠 활동용 3D 주사위 굴리기 (정육면체 / 정팔면체 / 정십이면체)</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js (정팔면체/정십이면체 진짜 3D 입체 렌더링) -->
+    <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
     <!-- Google Fonts: Jua & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,6 +25,7 @@
             font-family: 'Jua', sans-serif;
         }
 
+        /* 기존 정육면체 3D 컨테이너 */
         .scene {
             width: 115px;
             height: 115px;
@@ -39,21 +42,40 @@
         }
 
         .single-mode .scene {
-            width: 160px;
-            height: 160px;
-            perspective: 850px;
+            width: 155px;
+            height: 155px;
+            perspective: 800px;
         }
 
         @media (min-width: 640px) {
             .single-mode .scene {
-                width: 196px;
-                height: 196px;
-                perspective: 1000px;
+                width: 185px;
+                height: 185px;
+                perspective: 950px;
             }
         }
 
-        .cube,
-        .octahedron {
+        /* Three.js 정팔면체/정십이면체 캔버스 영역 */
+        .poly-scene {
+            width: 190px;
+            height: 190px;
+            position: relative;
+        }
+
+        @media (min-width: 640px) {
+            .poly-scene {
+                width: 230px;
+                height: 230px;
+            }
+        }
+
+        .poly-scene canvas {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+        }
+
+        .cube {
             width: 100%;
             height: 100%;
             position: relative;
@@ -108,107 +130,20 @@
             .cube__face--6 { transform: rotateY(180deg) translateZ(72.5px); }
         }
 
-        .single-mode .cube__face--1 { transform: rotateY(  0deg) translateZ(80px); }
-        .single-mode .cube__face--2 { transform: rotateY( 90deg) translateZ(80px); }
-        .single-mode .cube__face--3 { transform: rotateX( 90deg) translateZ(80px); }
-        .single-mode .cube__face--4 { transform: rotateX(-90deg) translateZ(80px); }
-        .single-mode .cube__face--5 { transform: rotateY(-90deg) translateZ(80px); }
-        .single-mode .cube__face--6 { transform: rotateY(180deg) translateZ(80px); }
+        .single-mode .cube__face--1 { transform: rotateY(  0deg) translateZ(77.5px); }
+        .single-mode .cube__face--2 { transform: rotateY( 90deg) translateZ(77.5px); }
+        .single-mode .cube__face--3 { transform: rotateX( 90deg) translateZ(77.5px); }
+        .single-mode .cube__face--4 { transform: rotateX(-90deg) translateZ(77.5px); }
+        .single-mode .cube__face--5 { transform: rotateY(-90deg) translateZ(77.5px); }
+        .single-mode .cube__face--6 { transform: rotateY(180deg) translateZ(77.5px); }
 
         @media (min-width: 640px) {
-            .single-mode .cube__face--1 { transform: rotateY(  0deg) translateZ(98px); }
-            .single-mode .cube__face--2 { transform: rotateY( 90deg) translateZ(98px); }
-            .single-mode .cube__face--3 { transform: rotateX( 90deg) translateZ(98px); }
-            .single-mode .cube__face--4 { transform: rotateX(-90deg) translateZ(98px); }
-            .single-mode .cube__face--5 { transform: rotateY(-90deg) translateZ(98px); }
-            .single-mode .cube__face--6 { transform: rotateY(180deg) translateZ(98px); }
-        }
-
-        /* ==========================================
-           정팔면체(8면체) 3D 입체 기하학 배치
-           한 변의 길이 a = 110px (모바일) / 136px (데스크톱)
-           정팔면체 내접구 반지름 r = a / sqrt(6) = a * 0.408248
-           ========================================== */
-        .octa-face {
-            --a: 110px;
-            --h: calc(var(--a) * 0.8660254);
-            --inradius: calc(var(--a) * 0.40824829);
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            width: var(--a);
-            height: var(--h);
-            margin-left: calc(var(--a) * -0.5);
-            margin-top: calc(var(--h) * -0.5);
-            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding-top: 24%;
-            box-sizing: border-box;
-            backface-visibility: hidden;
-            box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.25);
-        }
-
-        @media (min-width: 640px) {
-            .octa-face {
-                --a: 136px;
-            }
-        }
-
-        .octa-face span {
-            font-family: 'Jua', sans-serif;
-            font-size: 1.5rem;
-            line-height: 1;
-            color: #ffffff;
-            text-shadow: 0 2px 4px rgba(15, 23, 42, 0.5);
-            background: rgba(15, 23, 42, 0.25);
-            padding: 2px 7px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.45);
-        }
-
-        @media (min-width: 640px) {
-            .octa-face span {
-                font-size: 1.85rem;
-                padding: 3px 9px;
-            }
-        }
-
-        /* 상단 4개 삼각형 면 (0, 90, 180, -90도 Y회전, 기울기 +54.7356deg) */
-        .octa-face--0 {
-            background: linear-gradient(180deg, #818cf8 0%, #4f46e5 100%);
-            transform: rotateY(0deg) translateZ(var(--inradius)) rotateX(54.7356deg);
-        }
-        .octa-face--1 {
-            background: linear-gradient(180deg, #6366f1 0%, #4338ca 100%);
-            transform: rotateY(90deg) translateZ(var(--inradius)) rotateX(54.7356deg);
-        }
-        .octa-face--2 {
-            background: linear-gradient(180deg, #4f46e5 0%, #3730a3 100%);
-            transform: rotateY(180deg) translateZ(var(--inradius)) rotateX(54.7356deg);
-        }
-        .octa-face--3 {
-            background: linear-gradient(180deg, #a5b4fc 0%, #4f46e5 100%);
-            transform: rotateY(-90deg) translateZ(var(--inradius)) rotateX(54.7356deg);
-        }
-
-        /* 하단 4개 삼각형 면 (0, 90, 180, -90도 Y회전, 기울기 -54.7356deg + 180도 뒤집힘) */
-        .octa-face--4 {
-            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-            transform: rotateY(0deg) translateZ(var(--inradius)) rotateX(-54.7356deg) rotateZ(180deg);
-        }
-        .octa-face--5 {
-            background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
-            transform: rotateY(90deg) translateZ(var(--inradius)) rotateX(-54.7356deg) rotateZ(180deg);
-        }
-        .octa-face--6 {
-            background: linear-gradient(180deg, #34d399 0%, #059669 100%);
-            transform: rotateY(180deg) translateZ(var(--inradius)) rotateX(-54.7356deg) rotateZ(180deg);
-        }
-        .octa-face--7 {
-            background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-            transform: rotateY(-90deg) translateZ(var(--inradius)) rotateX(-54.7356deg) rotateZ(180deg);
+            .single-mode .cube__face--1 { transform: rotateY(  0deg) translateZ(92.5px); }
+            .single-mode .cube__face--2 { transform: rotateY( 90deg) translateZ(92.5px); }
+            .single-mode .cube__face--3 { transform: rotateX( 90deg) translateZ(92.5px); }
+            .single-mode .cube__face--4 { transform: rotateX(-90deg) translateZ(92.5px); }
+            .single-mode .cube__face--5 { transform: rotateY(-90deg) translateZ(92.5px); }
+            .single-mode .cube__face--6 { transform: rotateY(180deg) translateZ(92.5px); }
         }
 
         .pip {
@@ -374,16 +309,17 @@
         
         <div id="dice-stage" role="button" tabindex="0" aria-label="주사위 영역 클릭하여 굴리기" class="w-full bg-white rounded-3xl shadow-md border-2 border-slate-200/80 p-5 sm:p-8 flex flex-col items-center justify-center relative cursor-pointer hover:border-indigo-300 transition-all select-none">
             
+            <!-- 정팔면체/다각형 범위 선택 바 -->
             <div id="octa-range-bar" class="hidden flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4 bg-indigo-50/90 border border-indigo-200 px-3 py-2 rounded-2xl">
-                <span class="text-xs sm:text-sm font-bold text-indigo-800 mr-1">정팔면체 범위:</span>
+                <span class="text-xs sm:text-sm font-bold text-indigo-800 mr-1">숫자 범위:</span>
                 <button type="button" data-octa-range="5-12" class="octa-range-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer">
-                    5 ~ 12
+                    5 ~ 12 (8면)
                 </button>
                 <button type="button" data-octa-range="1-8" class="octa-range-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
-                    1 ~ 8
+                    1 ~ 8 (8면)
                 </button>
                 <button type="button" data-octa-range="1-12" class="octa-range-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer">
-                    1 ~ 12
+                    1 ~ 12 (12면)
                 </button>
             </div>
 
@@ -429,24 +365,12 @@
                     </div>
                 </div>
 
-                <div id="dice-unit-octa" class="hidden flex-col items-center gap-3 sm:gap-4">
+                <!-- Three.js 3D 정팔면체 / 정십이면체 컨테이너 -->
+                <div id="dice-unit-octa" class="hidden flex-col items-center gap-2 sm:gap-3">
                     <span id="octa-badge-label" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200">
                         정팔면체 (5~12)
                     </span>
-                    <div id="bounce-wrapper-octa" class="py-2">
-                        <div class="scene">
-                            <div id="octahedron" class="octahedron">
-                                <div class="octa-face octa-face--0"><span>5</span></div>
-                                <div class="octa-face octa-face--1"><span>6</span></div>
-                                <div class="octa-face octa-face--2"><span>7</span></div>
-                                <div class="octa-face octa-face--3"><span>8</span></div>
-                                <div class="octa-face octa-face--4"><span>9</span></div>
-                                <div class="octa-face octa-face--5"><span>10</span></div>
-                                <div class="octa-face octa-face--6"><span>11</span></div>
-                                <div class="octa-face octa-face--7"><span>12</span></div>
-                            </div>
-                        </div>
-                    </div>
+                    <div id="poly-canvas-wrap" class="poly-scene"></div>
                 </div>
 
             </div>
@@ -516,77 +440,24 @@
     </div>
 
     <script>
-        /**
-         * 정팔면체 법선 벡터 정렬 헬퍼
-         * 각 슬롯(0~7) 면이 로컬 공간에서 갖는 바깥쪽 법선(normal)을 계산한 뒤,
-         * 해당 법선이 월드 좌표계 정면(0, 0, 1)과 일치하도록 오일러 회전각(rx, ry)을 구합니다.
-         */
-        function degToRad(deg) {
-            return (deg * Math.PI) / 180;
-        }
-
-        function radToDeg(rad) {
-            return (rad * 180) / Math.PI;
-        }
-
-        // 로컬 공간에서 (0, 0, 1) 법선을 가진 면이 CSS transform 체인을 거친 뒤의 법선 계산
-        function getFaceNormal(slotIdx) {
-            const tilt = degToRad(54.7356);
-            const yawSlots = [0, 90, 180, -90];
-            const isUpper = slotIdx < 4;
-            const yaw = degToRad(yawSlots[slotIdx % 4]);
-
-            // 로컬 면 법선 (0, 0, 1) -> rotateX(±tilt) -> rotateY(yaw)
-            const xTilt = isUpper ? tilt : -tilt;
-            // rotateX(theta) 적용 시 (0, 0, 1) -> (0, -sin(theta), cos(theta))
-            let nx = 0;
-            let ny = -Math.sin(xTilt);
-            let nz = Math.cos(xTilt);
-
-            // 하단 면은 rotateZ(180deg)를 추가로 적용하므로 XY 부호 반전
-            if (!isUpper) {
-                nx = -nx;
-                ny = -ny;
-            }
-
-            // rotateY(yaw) 적용: x' = x*cos(yaw) + z*sin(yaw), z' = -x*sin(yaw) + z*cos(yaw)
-            const rx = nx * Math.cos(yaw) + nz * Math.sin(yaw);
-            const ry = ny;
-            const rz = -nx * Math.sin(yaw) + nz * Math.cos(yaw);
-
-            return { x: rx, y: ry, z: rz };
-        }
-
-        // 법선 벡터 n을 +Z(0, 0, 1) 방향으로 향하게 만드는 rotX, rotY 계산
-        function getAlignmentRotationForSlot(slotIdx) {
-            const n = getFaceNormal(slotIdx);
-            // rotY(ry) 후 rotX(rx) 적용 시 (0,0,1) 회전식:
-            // x_w = sin(ry)*cos(rx), y_w = -sin(rx), z_w = cos(ry)*cos(rx)
-            // 법선 n을 정면 +Z로 보내려면 역회전:
-            const ry = -Math.atan2(n.x, n.z);
-            const lenXZ = Math.hypot(n.x, n.z);
-            const rx = Math.atan2(n.y, lenXZ);
-
-            return {
-                x: radToDeg(rx),
-                y: radToDeg(ry)
-            };
-        }
-
-        const octaSlotAlignments = Array.from({ length: 8 }, (_, idx) => getAlignmentRotationForSlot(idx));
-
         const octaRangeConfigs = {
             '5-12': {
+                shape: 'octa',
                 label: '5~12',
-                faces: [5, 6, 7, 8, 9, 10, 11, 12]
+                badgeText: '정팔면체 (5~12)',
+                values: [5, 6, 7, 8, 9, 10, 11, 12]
             },
             '1-8': {
+                shape: 'octa',
                 label: '1~8',
-                faces: [1, 2, 3, 4, 5, 6, 7, 8]
+                badgeText: '정팔면체 (1~8)',
+                values: [1, 2, 3, 4, 5, 6, 7, 8]
             },
             '1-12': {
+                shape: 'dodeca',
                 label: '1~12',
-                faces: [1, 3, 5, 7, 8, 9, 11, 12]
+                badgeText: '정십이면체 (1~12)',
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
             }
         };
 
@@ -601,7 +472,6 @@
             octaVal: 5,
             rot1: { x: 0, y: 0 },
             rot2: { x: 0, y: 0 },
-            rotOcta: { ...octaSlotAlignments[0] },
             history: []
         };
 
@@ -640,6 +510,7 @@
             octaRangeBar: document.getElementById('octa-range-bar'),
             octaRangeBtns: Array.from(document.querySelectorAll('.octa-range-btn')),
             octaBadgeLabel: document.getElementById('octa-badge-label'),
+            polyCanvasWrap: document.getElementById('poly-canvas-wrap'),
             toggleDoubleBtn: document.getElementById('toggle-double-btn'),
             doubleStatusText: document.getElementById('double-status-text'),
             muteBtn: document.getElementById('mute-btn'),
@@ -653,11 +524,8 @@
             dice1Label: document.getElementById('dice-1-label'),
             cube1: document.getElementById('cube-1'),
             cube2: document.getElementById('cube-2'),
-            octahedron: document.getElementById('octahedron'),
-            octaFaceSpans: Array.from(document.querySelectorAll('.octa-face span')),
             bounce1: document.getElementById('bounce-wrapper-1'),
             bounce2: document.getElementById('bounce-wrapper-2'),
-            bounceOcta: document.getElementById('bounce-wrapper-octa'),
             resultDisplay2: document.getElementById('result-display-2'),
             resultDisplaySingle: document.getElementById('result-display-single'),
             resVal1: document.getElementById('res-val-1'),
@@ -675,6 +543,264 @@
             modalConfirmBtn: document.getElementById('modal-confirm-btn')
         };
 
+        // ==========================================
+        // Three.js 3D 정팔면체 / 정십이면체 엔진
+        // ==========================================
+        const poly3D = {
+            scene: null,
+            camera: null,
+            renderer: null,
+            group: null,
+            mesh: null,
+            wireMesh: null,
+            labelSprites: [],
+            faceNormals: [], // 각 숫자(값)가 할당된 면의 로컬 법선 벡터
+            currentQuat: new THREE.Quaternion(),
+            startQuat: new THREE.Quaternion(),
+            targetQuat: new THREE.Quaternion(),
+            animStartTime: 0,
+            animDuration: 1120,
+            isAnimating: false
+        };
+
+        function createNumberTexture(numberText, bgColor = '#4f46e5') {
+            const canvas = document.createElement('canvas');
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 숫자 뒤 원형 배지
+            ctx.beginPath();
+            ctx.arc(128, 128, 76, 0, Math.PI * 2);
+            ctx.fillStyle = bgColor;
+            ctx.fill();
+            ctx.lineWidth = 8;
+            ctx.strokeStyle = '#ffffff';
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 94px "Jua", "Noto Sans KR", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(numberText), 128, 134);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function initPoly3D() {
+            if (typeof THREE === 'undefined' || !els.polyCanvasWrap) return;
+
+            const size = els.polyCanvasWrap.clientWidth || 200;
+            poly3D.scene = new THREE.Scene();
+
+            poly3D.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+            poly3D.camera.position.set(0, 0, 4.4);
+
+            poly3D.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            poly3D.renderer.setSize(size, size);
+            poly3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            els.polyCanvasWrap.innerHTML = '';
+            els.polyCanvasWrap.appendChild(poly3D.renderer.domElement);
+
+            const ambient = new THREE.AmbientLight(0xffffff, 1.35);
+            poly3D.scene.add(ambient);
+
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.4);
+            dirLight1.position.set(3, 4, 5);
+            poly3D.scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0xa5b4fc, 0.8);
+            dirLight2.position.set(-4, -2, 2);
+            poly3D.scene.add(dirLight2);
+
+            poly3D.group = new THREE.Group();
+            poly3D.scene.add(poly3D.group);
+
+            buildPolyMesh(octaRangeConfigs['5-12']);
+            startRenderLoop();
+        }
+
+        function buildPolyMesh(cfg) {
+            if (!poly3D.group) return;
+
+            while (poly3D.group.children.length > 0) {
+                const child = poly3D.group.children[0];
+                poly3D.group.remove(child);
+            }
+            poly3D.labelSprites = [];
+            poly3D.faceNormals = new Map();
+
+            const isDodeca = cfg.shape === 'dodeca';
+            // non-indexed 지오메트리로 각 면(삼각형) 중심과 법선 추출
+            const baseGeo = isDodeca
+                ? new THREE.DodecahedronGeometry(1.35, 0)
+                : new THREE.OctahedronGeometry(1.42, 0);
+            const geo = baseGeo.index ? baseGeo.toNonIndexed() : baseGeo;
+            geo.computeVertexNormals();
+
+            const posAttr = geo.attributes.position;
+            const triCount = posAttr.count / 3;
+
+            // 평면(면) 그룹화: 법선 방향이 같은 삼각형들을 하나의 면으로 묶음
+            const faceClusters = [];
+            const vA = new THREE.Vector3();
+            const vB = new THREE.Vector3();
+            const vC = new THREE.Vector3();
+            const ab = new THREE.Vector3();
+            const ac = new THREE.Vector3();
+            const normal = new THREE.Vector3();
+            const center = new THREE.Vector3();
+
+            for (let i = 0; i < triCount; i++) {
+                vA.fromBufferAttribute(posAttr, i * 3);
+                vB.fromBufferAttribute(posAttr, i * 3 + 1);
+                vC.fromBufferAttribute(posAttr, i * 3 + 2);
+
+                ab.subVectors(vB, vA);
+                ac.subVectors(vC, vA);
+                normal.crossVectors(ab, ac).normalize();
+                center.copy(vA).add(vB).add(vC).divideScalar(3);
+
+                let found = null;
+                for (const cluster of faceClusters) {
+                    if (cluster.normal.dot(normal) > 0.98) {
+                        found = cluster;
+                        break;
+                    }
+                }
+                if (found) {
+                    found.centers.push(center.clone());
+                    found.avgCenter.add(center);
+                } else {
+                    faceClusters.push({
+                        normal: normal.clone(),
+                        centers: [center.clone()],
+                        avgCenter: center.clone()
+                    });
+                }
+            }
+
+            faceClusters.forEach((c) => c.avgCenter.divideScalar(c.centers.length));
+
+            const material = new THREE.MeshStandardMaterial({
+                color: isDodeca ? 0x4338ca : 0x4f46e5,
+                roughness: 0.35,
+                metalness: 0.12,
+                flatShading: true
+            });
+
+            poly3D.mesh = new THREE.Mesh(geo, material);
+            poly3D.group.add(poly3D.mesh);
+
+            // 모서리 선 강조
+            const edgesGeo = new THREE.EdgesGeometry(baseGeo);
+            const edgesMat = new THREE.LineBasicMaterial({ color: 0xe0e7ff, linewidth: 2 });
+            poly3D.wireMesh = new THREE.LineSegments(edgesGeo, edgesMat);
+            poly3D.group.add(poly3D.wireMesh);
+
+            // 각 면 중심 바깥쪽에 숫자 스프라이트 부착
+            cfg.values.forEach((val, idx) => {
+                const cluster = faceClusters[idx % faceClusters.length];
+                const badgeBg = isDodeca ? '#3730a3' : '#4338ca';
+                const tex = createNumberTexture(val, badgeBg);
+                const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+                const sprite = new THREE.Sprite(spriteMat);
+
+                const pos = cluster.avgCenter.clone().multiplyScalar(1.08);
+                sprite.position.copy(pos);
+                sprite.scale.set(0.62, 0.62, 1);
+
+                poly3D.group.add(sprite);
+                poly3D.faceNormals.set(val, cluster.avgCenter.clone().normalize());
+            });
+
+            // 첫 번째 값의 면이 정면(+Z)을 향하도록 초기 회전 정렬
+            const firstVal = cfg.values[0];
+            alignPolyToValue(firstVal, false);
+        }
+
+        function alignPolyToValue(value, animate = true) {
+            if (!poly3D.group) return;
+            const localNormal = poly3D.faceNormals.get(value);
+            if (!localNormal) return;
+
+            const cameraDir = new THREE.Vector3(0, 0, 1);
+            const baseAlignQuat = new THREE.Quaternion().setFromUnitVectors(localNormal, cameraDir);
+
+            if (!animate) {
+                poly3D.currentQuat.copy(baseAlignQuat);
+                poly3D.group.quaternion.copy(poly3D.currentQuat);
+                poly3D.group.position.set(0, 0, 0);
+                poly3D.isAnimating = false;
+                return;
+            }
+
+            // 여러 바퀴 회전 후 정확히 baseAlignQuat에 안착하도록 구성
+            const extraSpinEuler = new THREE.Euler(
+                (Math.floor(Math.random() * 2) + 2) * Math.PI * 2,
+                (Math.floor(Math.random() * 2) + 2) * Math.PI * 2,
+                0,
+                'XYZ'
+            );
+            const spinQuat = new THREE.Quaternion().setFromEuler(extraSpinEuler);
+
+            poly3D.startQuat.copy(poly3D.currentQuat);
+            poly3D.targetQuat.copy(baseAlignQuat);
+            poly3D._spinQuat = spinQuat;
+            poly3D.animStartTime = performance.now();
+            poly3D.isAnimating = true;
+        }
+
+        function startRenderLoop() {
+            function tick(now) {
+                requestAnimationFrame(tick);
+                if (!poly3D.renderer || !poly3D.scene || !poly3D.camera || !poly3D.group) return;
+
+                if (poly3D.isAnimating) {
+                    const elapsed = now - poly3D.animStartTime;
+                    const t = Math.min(elapsed / poly3D.animDuration, 1);
+                    // easeOutCubic
+                    const eased = 1 - Math.pow(1 - t, 3);
+
+                    if (t < 0.78) {
+                        const spinT = t / 0.78;
+                        const qSpin = new THREE.Quaternion().slerpQuaternions(
+                            new THREE.Quaternion(),
+                            poly3D._spinQuat || new THREE.Quaternion(),
+                            spinT
+                        );
+                        poly3D.group.quaternion.copy(poly3D.startQuat).multiply(qSpin);
+                    } else {
+                        const settleT = (t - 0.78) / 0.22;
+                        const settleEased = 1 - Math.pow(1 - settleT, 3);
+                        const fromQuat = poly3D.group.quaternion.clone();
+                        poly3D.group.quaternion.slerpQuaternions(fromQuat, poly3D.targetQuat, settleEased);
+                    }
+
+                    // 바운스 움직임
+                    const bounceY = Math.sin(t * Math.PI) * 0.35;
+                    poly3D.group.position.y = bounceY;
+
+                    if (t >= 1) {
+                        poly3D.group.quaternion.copy(poly3D.targetQuat);
+                        poly3D.currentQuat.copy(poly3D.targetQuat);
+                        poly3D.group.position.y = 0;
+                        poly3D.isAnimating = false;
+                    }
+                }
+
+                poly3D.renderer.render(poly3D.scene, poly3D.camera);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // ==========================================
+        // 1. Web Audio API 효과음 합성기
+        // ==========================================
         let audioCtx = null;
 
         function initAudio() {
@@ -748,6 +874,9 @@
             }
         }
 
+        // ==========================================
+        // 2. 정팔면체/정십이면체 범위 설정 & 모드 전환
+        // ==========================================
         function applyOctaRange(rangeKey) {
             if (state.isRolling) return;
             const cfg = octaRangeConfigs[rangeKey] || octaRangeConfigs['5-12'];
@@ -760,16 +889,9 @@
                     : 'octa-range-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition cursor-pointer';
             });
 
-            cfg.faces.forEach((num, idx) => {
-                if (els.octaFaceSpans[idx]) {
-                    els.octaFaceSpans[idx].textContent = num;
-                }
-            });
-
-            els.octaBadgeLabel.textContent = `정팔면체 (${cfg.label})`;
-            state.octaVal = cfg.faces[0];
-            state.rotOcta = { ...octaSlotAlignments[0] };
-            els.octahedron.style.transform = `rotateX(${state.rotOcta.x}deg) rotateY(${state.rotOcta.y}deg)`;
+            els.octaBadgeLabel.textContent = cfg.badgeText;
+            state.octaVal = cfg.values[0];
+            buildPolyMesh(cfg);
 
             if (state.mode === 'octa') {
                 els.resSingleVal.textContent = state.octaVal;
@@ -854,8 +976,9 @@
         els.mode2Btn.addEventListener('click', () => setDiceMode('2'));
         els.modeOctaBtn.addEventListener('click', () => setDiceMode('octa'));
 
-        applyOctaRange('5-12');
-
+        // ==========================================
+        // 3. 모둠 식별 및 UI 테마 설정
+        // ==========================================
         function updateGroupTheme(value, customName = '') {
             const theme = groupThemes[value] || groupThemes['1'];
             
@@ -904,6 +1027,9 @@
 
         updateGroupTheme('1');
 
+        // ==========================================
+        // 4. 주사위 굴리기 핵심 로직
+        // ==========================================
         function rollDice() {
             if (state.isRolling) return;
             state.isRolling = true;
@@ -922,27 +1048,14 @@
 
             if (state.mode === 'octa') {
                 const cfg = octaRangeConfigs[state.octaRange] || octaRangeConfigs['5-12'];
-                const targetSlotIdx = Math.floor(Math.random() * cfg.faces.length);
-                const nextOcta = cfg.faces[targetSlotIdx];
+                const nextOcta = cfg.values[Math.floor(Math.random() * cfg.values.length)];
 
-                els.bounceOcta.classList.remove('is-bouncing');
-                void els.bounceOcta.offsetWidth;
-                els.bounceOcta.classList.add('is-bouncing');
-
-                const targetOcta = octaSlotAlignments[targetSlotIdx];
-                const spinX = 720 + (Math.floor(Math.random() * 2) * 360);
-                const spinY = 720 + (Math.floor(Math.random() * 2) * 360);
-                const baseX = Math.round(state.rotOcta.x / 360) * 360;
-                const baseY = Math.round(state.rotOcta.y / 360) * 360;
-
-                state.rotOcta.x = baseX + spinX + targetOcta.x;
-                state.rotOcta.y = baseY + spinY + targetOcta.y;
-                els.octahedron.style.transform = `rotateX(${state.rotOcta.x}deg) rotateY(${state.rotOcta.y}deg)`;
+                alignPolyToValue(nextOcta, true);
 
                 setTimeout(() => {
                     state.octaVal = nextOcta;
                     els.resSingleVal.textContent = nextOcta;
-                    addHistoryRecord('octa', nextOcta, null, nextOcta, false, cfg.label);
+                    addHistoryRecord('octa', nextOcta, null, nextOcta, false, cfg.label, cfg.shape);
 
                     els.resultStatusLabel.textContent = '결과가 나왔습니다!';
                     playResultSound(false);
@@ -999,7 +1112,7 @@
 
                 if (state.mode === '1') {
                     els.resSingleVal.textContent = next1;
-                    addHistoryRecord('1', next1, null, next1, false, '');
+                    addHistoryRecord('1', next1, null, next1, false, '', 'cube');
                 } else {
                     els.resVal1.textContent = next1;
                     els.resVal2.textContent = next2;
@@ -1009,7 +1122,7 @@
                         els.doubleBadge.classList.remove('hidden');
                         els.doubleBadge.classList.add('animate-pop');
                     }
-                    addHistoryRecord('2', next1, next2, sum, isDouble, '');
+                    addHistoryRecord('2', next1, next2, sum, isDouble, '', 'cube');
                 }
 
                 els.resultStatusLabel.textContent = '결과가 나왔습니다!';
@@ -1020,7 +1133,10 @@
             }, 1120);
         }
 
-        function addHistoryRecord(mode, d1, d2, sum, isDouble, rangeLabel) {
+        // ==========================================
+        // 5. 최근 기록 관리
+        // ==========================================
+        function addHistoryRecord(mode, d1, d2, sum, isDouble, rangeLabel, shape) {
             state.history.unshift({
                 id: Date.now(),
                 mode,
@@ -1028,7 +1144,8 @@
                 d2,
                 sum,
                 isDouble,
-                rangeLabel
+                rangeLabel,
+                shape
             });
 
             if (state.history.length > 10) {
@@ -1065,7 +1182,8 @@
                         </div>
                     `;
                 } else if (item.mode === 'octa') {
-                    const tagText = item.rangeLabel ? `8면(${item.rangeLabel})` : '8면';
+                    const faceCount = item.shape === 'dodeca' ? '12면' : '8면';
+                    const tagText = item.rangeLabel ? `${faceCount}(${item.rangeLabel})` : faceCount;
                     return `
                         <div class="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border ${cardStyle} transition">
                             <span class="text-[11px] font-bold ${numColor} mr-0.5">#${state.history.length - index}</span>
@@ -1088,6 +1206,11 @@
                 }
             }).join('');
         }
+
+        // ==========================================
+        // 6. 기타 이벤트 리스너 바인딩 & 초기화
+        // ==========================================
+        initPoly3D();
 
         els.rollBtn.addEventListener('click', rollDice);
         els.diceStage.addEventListener('click', rollDice);
