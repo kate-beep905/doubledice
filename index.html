@@ -4,11 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>모둠 활동용 3D 주사위 굴리기 (정육면체 / 정팔면체 / 정십이면체)</title>
-    <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Three.js (정팔면체/정십이면체 진짜 3D 입체 렌더링) -->
     <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-    <!-- Google Fonts: Jua & Noto Sans KR -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -25,7 +22,6 @@
             font-family: 'Jua', sans-serif;
         }
 
-        /* 기존 정육면체 3D 컨테이너 */
         .scene {
             width: 115px;
             height: 115px;
@@ -55,7 +51,6 @@
             }
         }
 
-        /* Three.js 정팔면체/정십이면체 캔버스 영역 */
         .poly-scene {
             width: 190px;
             height: 190px;
@@ -309,7 +304,6 @@
         
         <div id="dice-stage" role="button" tabindex="0" aria-label="주사위 영역 클릭하여 굴리기" class="w-full bg-white rounded-3xl shadow-md border-2 border-slate-200/80 p-5 sm:p-8 flex flex-col items-center justify-center relative cursor-pointer hover:border-indigo-300 transition-all select-none">
             
-            <!-- 정팔면체/다각형 범위 선택 바 -->
             <div id="octa-range-bar" class="hidden flex-wrap items-center justify-center gap-1.5 sm:gap-2 mb-4 bg-indigo-50/90 border border-indigo-200 px-3 py-2 rounded-2xl">
                 <span class="text-xs sm:text-sm font-bold text-indigo-800 mr-1">숫자 범위:</span>
                 <button type="button" data-octa-range="5-12" class="octa-range-btn px-3 py-1 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition cursor-pointer">
@@ -365,7 +359,6 @@
                     </div>
                 </div>
 
-                <!-- Three.js 3D 정팔면체 / 정십이면체 컨테이너 -->
                 <div id="dice-unit-octa" class="hidden flex-col items-center gap-2 sm:gap-3">
                     <span id="octa-badge-label" class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm border border-indigo-200">
                         정팔면체 (5~12)
@@ -544,7 +537,7 @@
         };
 
         // ==========================================
-        // Three.js 3D 정팔면체 / 정십이면체 엔진
+        // Three.js 3D 정팔면체 / 정십이면체 엔진 (깔끔한 단일 정면 숫자 표시)
         // ==========================================
         const poly3D = {
             scene: null,
@@ -553,43 +546,16 @@
             group: null,
             mesh: null,
             wireMesh: null,
-            labelSprites: [],
-            faceNormals: [], // 각 숫자(값)가 할당된 면의 로컬 법선 벡터
+            frontBadgeEl: null,
+            faceNormals: new Map(),
             currentQuat: new THREE.Quaternion(),
             startQuat: new THREE.Quaternion(),
             targetQuat: new THREE.Quaternion(),
+            _spinQuat: new THREE.Quaternion(),
             animStartTime: 0,
             animDuration: 1120,
             isAnimating: false
         };
-
-        function createNumberTexture(numberText, bgColor = '#4f46e5') {
-            const canvas = document.createElement('canvas');
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // 숫자 뒤 원형 배지
-            ctx.beginPath();
-            ctx.arc(128, 128, 76, 0, Math.PI * 2);
-            ctx.fillStyle = bgColor;
-            ctx.fill();
-            ctx.lineWidth = 8;
-            ctx.strokeStyle = '#ffffff';
-            ctx.stroke();
-
-            ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 94px "Jua", "Noto Sans KR", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(String(numberText), 128, 134);
-
-            const tex = new THREE.CanvasTexture(canvas);
-            tex.colorSpace = THREE.SRGBColorSpace;
-            return tex;
-        }
 
         function initPoly3D() {
             if (typeof THREE === 'undefined' || !els.polyCanvasWrap) return;
@@ -597,8 +563,8 @@
             const size = els.polyCanvasWrap.clientWidth || 200;
             poly3D.scene = new THREE.Scene();
 
-            poly3D.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-            poly3D.camera.position.set(0, 0, 4.4);
+            poly3D.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+            poly3D.camera.position.set(0, 0, 4.5);
 
             poly3D.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
             poly3D.renderer.setSize(size, size);
@@ -606,14 +572,21 @@
             els.polyCanvasWrap.innerHTML = '';
             els.polyCanvasWrap.appendChild(poly3D.renderer.domElement);
 
-            const ambient = new THREE.AmbientLight(0xffffff, 1.35);
+            // 주사위 중앙 위에 깔끔한 결과 숫자 1개만 표시 (옆면/모서리 삐져나옴 방지)
+            const badge = document.createElement('div');
+            badge.className = 'pointer-events-none absolute inset-0 flex items-center justify-center';
+            badge.innerHTML = `<span id="poly-center-number" class="font-display text-3xl sm:text-4xl text-white bg-indigo-950/75 border-2 border-indigo-200/80 px-3.5 py-1 rounded-2xl shadow-lg">5</span>`;
+            els.polyCanvasWrap.appendChild(badge);
+            poly3D.frontBadgeEl = document.getElementById('poly-center-number');
+
+            const ambient = new THREE.AmbientLight(0xffffff, 1.4);
             poly3D.scene.add(ambient);
 
-            const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.4);
+            const dirLight1 = new THREE.DirectionalLight(0xffffff, 1.5);
             dirLight1.position.set(3, 4, 5);
             poly3D.scene.add(dirLight1);
 
-            const dirLight2 = new THREE.DirectionalLight(0xa5b4fc, 0.8);
+            const dirLight2 = new THREE.DirectionalLight(0xc7d2fe, 0.9);
             dirLight2.position.set(-4, -2, 2);
             poly3D.scene.add(dirLight2);
 
@@ -631,21 +604,18 @@
                 const child = poly3D.group.children[0];
                 poly3D.group.remove(child);
             }
-            poly3D.labelSprites = [];
             poly3D.faceNormals = new Map();
 
             const isDodeca = cfg.shape === 'dodeca';
-            // non-indexed 지오메트리로 각 면(삼각형) 중심과 법선 추출
             const baseGeo = isDodeca
-                ? new THREE.DodecahedronGeometry(1.35, 0)
-                : new THREE.OctahedronGeometry(1.42, 0);
+                ? new THREE.DodecahedronGeometry(1.38, 0)
+                : new THREE.OctahedronGeometry(1.45, 0);
             const geo = baseGeo.index ? baseGeo.toNonIndexed() : baseGeo;
             geo.computeVertexNormals();
 
             const posAttr = geo.attributes.position;
             const triCount = posAttr.count / 3;
 
-            // 평면(면) 그룹화: 법선 방향이 같은 삼각형들을 하나의 면으로 묶음
             const faceClusters = [];
             const vA = new THREE.Vector3();
             const vB = new THREE.Vector3();
@@ -688,38 +658,28 @@
 
             const material = new THREE.MeshStandardMaterial({
                 color: isDodeca ? 0x4338ca : 0x4f46e5,
-                roughness: 0.35,
-                metalness: 0.12,
+                roughness: 0.32,
+                metalness: 0.14,
                 flatShading: true
             });
 
             poly3D.mesh = new THREE.Mesh(geo, material);
             poly3D.group.add(poly3D.mesh);
 
-            // 모서리 선 강조
             const edgesGeo = new THREE.EdgesGeometry(baseGeo);
-            const edgesMat = new THREE.LineBasicMaterial({ color: 0xe0e7ff, linewidth: 2 });
+            const edgesMat = new THREE.LineBasicMaterial({ color: 0xe0e7ff });
             poly3D.wireMesh = new THREE.LineSegments(edgesGeo, edgesMat);
             poly3D.group.add(poly3D.wireMesh);
 
-            // 각 면 중심 바깥쪽에 숫자 스프라이트 부착
             cfg.values.forEach((val, idx) => {
                 const cluster = faceClusters[idx % faceClusters.length];
-                const badgeBg = isDodeca ? '#3730a3' : '#4338ca';
-                const tex = createNumberTexture(val, badgeBg);
-                const spriteMat = new THREE.SpriteMaterial({ map: tex, transparent: true });
-                const sprite = new THREE.Sprite(spriteMat);
-
-                const pos = cluster.avgCenter.clone().multiplyScalar(1.08);
-                sprite.position.copy(pos);
-                sprite.scale.set(0.62, 0.62, 1);
-
-                poly3D.group.add(sprite);
                 poly3D.faceNormals.set(val, cluster.avgCenter.clone().normalize());
             });
 
-            // 첫 번째 값의 면이 정면(+Z)을 향하도록 초기 회전 정렬
             const firstVal = cfg.values[0];
+            if (poly3D.frontBadgeEl) {
+                poly3D.frontBadgeEl.textContent = firstVal;
+            }
             alignPolyToValue(firstVal, false);
         }
 
@@ -739,18 +699,15 @@
                 return;
             }
 
-            // 여러 바퀴 회전 후 정확히 baseAlignQuat에 안착하도록 구성
             const extraSpinEuler = new THREE.Euler(
                 (Math.floor(Math.random() * 2) + 2) * Math.PI * 2,
                 (Math.floor(Math.random() * 2) + 2) * Math.PI * 2,
                 0,
                 'XYZ'
             );
-            const spinQuat = new THREE.Quaternion().setFromEuler(extraSpinEuler);
-
+            poly3D._spinQuat = new THREE.Quaternion().setFromEuler(extraSpinEuler);
             poly3D.startQuat.copy(poly3D.currentQuat);
             poly3D.targetQuat.copy(baseAlignQuat);
-            poly3D._spinQuat = spinQuat;
             poly3D.animStartTime = performance.now();
             poly3D.isAnimating = true;
         }
@@ -763,14 +720,12 @@
                 if (poly3D.isAnimating) {
                     const elapsed = now - poly3D.animStartTime;
                     const t = Math.min(elapsed / poly3D.animDuration, 1);
-                    // easeOutCubic
-                    const eased = 1 - Math.pow(1 - t, 3);
 
                     if (t < 0.78) {
                         const spinT = t / 0.78;
                         const qSpin = new THREE.Quaternion().slerpQuaternions(
                             new THREE.Quaternion(),
-                            poly3D._spinQuat || new THREE.Quaternion(),
+                            poly3D._spinQuat,
                             spinT
                         );
                         poly3D.group.quaternion.copy(poly3D.startQuat).multiply(qSpin);
@@ -781,9 +736,7 @@
                         poly3D.group.quaternion.slerpQuaternions(fromQuat, poly3D.targetQuat, settleEased);
                     }
 
-                    // 바운스 움직임
-                    const bounceY = Math.sin(t * Math.PI) * 0.35;
-                    poly3D.group.position.y = bounceY;
+                    poly3D.group.position.y = Math.sin(t * Math.PI) * 0.35;
 
                     if (t >= 1) {
                         poly3D.group.quaternion.copy(poly3D.targetQuat);
@@ -952,6 +905,9 @@
                 els.resultDisplaySingle.classList.add('flex');
                 els.resSingleVal.className = 'inline-flex items-center justify-center px-4 h-12 sm:h-14 rounded-2xl bg-indigo-600 text-white shadow-sm text-3xl sm:text-4xl min-w-[3.4rem]';
                 els.resSingleVal.textContent = state.octaVal;
+                if (poly3D.frontBadgeEl) {
+                    poly3D.frontBadgeEl.textContent = state.octaVal;
+                }
             } else {
                 els.diceArena.classList.remove('single-mode');
                 els.diceUnit1.classList.remove('hidden');
@@ -1043,6 +999,9 @@
             els.resVal2.textContent = '?';
             els.resSum.textContent = '?';
             els.resSingleVal.textContent = '?';
+            if (poly3D.frontBadgeEl) {
+                poly3D.frontBadgeEl.textContent = '?';
+            }
 
             playRollSound();
 
@@ -1055,6 +1014,9 @@
                 setTimeout(() => {
                     state.octaVal = nextOcta;
                     els.resSingleVal.textContent = nextOcta;
+                    if (poly3D.frontBadgeEl) {
+                        poly3D.frontBadgeEl.textContent = nextOcta;
+                    }
                     addHistoryRecord('octa', nextOcta, null, nextOcta, false, cfg.label, cfg.shape);
 
                     els.resultStatusLabel.textContent = '결과가 나왔습니다!';
