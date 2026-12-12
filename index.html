@@ -537,7 +537,7 @@
         };
 
         // ==========================================
-        // Three.js 3D 정팔면체 / 정십이면체 엔진 (깔끔한 단일 정면 숫자 표시)
+        // Three.js 3D 정팔면체 / 정십이면체 엔진
         // ==========================================
         const poly3D = {
             scene: null,
@@ -546,7 +546,6 @@
             group: null,
             mesh: null,
             wireMesh: null,
-            frontBadgeEl: null,
             faceNormals: new Map(),
             currentQuat: new THREE.Quaternion(),
             startQuat: new THREE.Quaternion(),
@@ -571,13 +570,6 @@
             poly3D.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
             els.polyCanvasWrap.innerHTML = '';
             els.polyCanvasWrap.appendChild(poly3D.renderer.domElement);
-
-            // 주사위 중앙 위에 깔끔한 결과 숫자 1개만 표시 (옆면/모서리 삐져나옴 방지)
-            const badge = document.createElement('div');
-            badge.className = 'pointer-events-none absolute inset-0 flex items-center justify-center';
-            badge.innerHTML = `<span id="poly-center-number" class="font-display text-3xl sm:text-4xl text-white bg-indigo-950/75 border-2 border-indigo-200/80 px-3.5 py-1 rounded-2xl shadow-lg">5</span>`;
-            els.polyCanvasWrap.appendChild(badge);
-            poly3D.frontBadgeEl = document.getElementById('poly-center-number');
 
             const ambient = new THREE.AmbientLight(0xffffff, 1.4);
             poly3D.scene.add(ambient);
@@ -676,11 +668,7 @@
                 poly3D.faceNormals.set(val, cluster.avgCenter.clone().normalize());
             });
 
-            const firstVal = cfg.values[0];
-            if (poly3D.frontBadgeEl) {
-                poly3D.frontBadgeEl.textContent = firstVal;
-            }
-            alignPolyToValue(firstVal, false);
+            alignPolyToValue(cfg.values[0], false);
         }
 
         function alignPolyToValue(value, animate = true) {
@@ -905,9 +893,6 @@
                 els.resultDisplaySingle.classList.add('flex');
                 els.resSingleVal.className = 'inline-flex items-center justify-center px-4 h-12 sm:h-14 rounded-2xl bg-indigo-600 text-white shadow-sm text-3xl sm:text-4xl min-w-[3.4rem]';
                 els.resSingleVal.textContent = state.octaVal;
-                if (poly3D.frontBadgeEl) {
-                    poly3D.frontBadgeEl.textContent = state.octaVal;
-                }
             } else {
                 els.diceArena.classList.remove('single-mode');
                 els.diceUnit1.classList.remove('hidden');
@@ -999,9 +984,6 @@
             els.resVal2.textContent = '?';
             els.resSum.textContent = '?';
             els.resSingleVal.textContent = '?';
-            if (poly3D.frontBadgeEl) {
-                poly3D.frontBadgeEl.textContent = '?';
-            }
 
             playRollSound();
 
@@ -1014,9 +996,6 @@
                 setTimeout(() => {
                     state.octaVal = nextOcta;
                     els.resSingleVal.textContent = nextOcta;
-                    if (poly3D.frontBadgeEl) {
-                        poly3D.frontBadgeEl.textContent = nextOcta;
-                    }
                     addHistoryRecord('octa', nextOcta, null, nextOcta, false, cfg.label, cfg.shape);
 
                     els.resultStatusLabel.textContent = '결과가 나왔습니다!';
