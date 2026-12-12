@@ -538,7 +538,6 @@
 
         // ==========================================
         // Three.js 3D 정팔면체 / 정십이면체 엔진
-        // (각 면 위에 숫자가 직접 인쇄되어 함께 구름)
         // ==========================================
         const poly3D = {
             scene: null,
@@ -555,7 +554,7 @@
             isAnimating: false
         };
 
-        // 삼각형 면 1개 위에 딱 맞는 텍스처 생성 (캔버스 하단 중앙에 숫자 배치 -> 삼각형 중심 부근에 인쇄)
+        // 삼각형 면 1개 위에 딱 맞는 텍스처 생성 (6과 9는 아래쪽에 밑줄 표시)
         function createFaceNumberTexture(numText, bgHex = '#4f46e5', borderHex = '#a5b4fc') {
             const canvas = document.createElement('canvas');
             canvas.width = 256;
@@ -565,17 +564,30 @@
             ctx.fillStyle = bgHex;
             ctx.fillRect(0, 0, 256, 256);
 
-            // 테두리
             ctx.strokeStyle = borderHex;
             ctx.lineWidth = 10;
             ctx.strokeRect(5, 5, 246, 246);
 
-            // 삼각형 면 중심 근처(y=172)에 숫자 인쇄
+            const numVal = Number(numText);
+            const hasUnderline = (numVal === 6 || numVal === 9);
+            const textY = hasUnderline ? 166 : 174;
+
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 78px "Jua", "Noto Sans KR", sans-serif';
+            ctx.font = 'bold 76px "Jua", "Noto Sans KR", sans-serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(String(numText), 128, 174);
+            ctx.fillText(String(numText), 128, textY);
+
+            // 6과 9 아래쪽 밑줄
+            if (hasUnderline) {
+                ctx.beginPath();
+                ctx.moveTo(104, 206);
+                ctx.lineTo(152, 206);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 7;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+            }
 
             const tex = new THREE.CanvasTexture(canvas);
             tex.colorSpace = THREE.SRGBColorSpace;
@@ -634,7 +646,6 @@
             const posAttr = geo.attributes.position;
             const triCount = posAttr.count / 3;
 
-            // 평면 면 단위로 삼각형 묶기
             const faceClusters = [];
             const vA = new THREE.Vector3();
             const vB = new THREE.Vector3();
@@ -675,7 +686,6 @@
 
             faceClusters.forEach((c) => c.avgCenter.divideScalar(c.triIndices.length));
 
-            // 각 면(클러스터)마다 해당 숫자가 인쇄된 개별 메쉬 생성 -> 주사위와 함께 회전
             cfg.values.forEach((val, idx) => {
                 const cluster = faceClusters[idx % faceClusters.length];
                 const faceGeo = new THREE.BufferGeometry();
@@ -693,7 +703,6 @@
                         );
                         normals.push(cluster.normal.x, cluster.normal.y, cluster.normal.z);
                     }
-                    // 삼각형 3꼭짓점에 UV 매핑
                     uvs.push(0.15, 0.12, 0.85, 0.12, 0.5, 0.88);
                 });
 
